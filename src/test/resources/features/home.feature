@@ -1,0 +1,17 @@
+Feature: Display Star Wars characters
+
+  Scenario: Display a list of character names
+    Given a list of characters
+    When I navigate to the home page
+    Then a list of character names should display
+
+  Scenario: Display an empty list
+    Given an empty list of characters
+    When I navigate to the home page
+    Then the list is empty
+
+  Scenario: Handle an exception while loading characters
+    Given an exception when accessing a list of characters
+    When I navigate to the home page
+    Then the list is empty
+    And a notification "An error has occurred" should be displayed
