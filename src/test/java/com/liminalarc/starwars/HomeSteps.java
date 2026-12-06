@@ -6,6 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,7 +23,9 @@ public class HomeSteps {
 
     @Given("a list of characters")
     public void aListOfCharacters() {
-        repository = () -> List.of("Luke Skywalker", "Leia Organa");
+        repository = () -> List.of(
+                new StarWarsCharacter("Luke Skywalker", Map.of("Role", "Jedi")),
+                new StarWarsCharacter("Leia Organa", Map.of()));
     }
 
     @Given("an empty list of characters")
@@ -35,19 +38,41 @@ public class HomeSteps {
         repository = () -> { throw new IllegalStateException("data source unavailable"); };
     }
 
+    @Given("a character")
+    public void aCharacter() {
+        repository = () -> List.of(new StarWarsCharacter("Luke Skywalker", Map.of()));
+    }
+
+    @When("the character has attributes")
+    public void theCharacterHasAttributes() {
+        repository = () -> List.of(new StarWarsCharacter(
+                "Luke Skywalker", Map.of("Species", "Human", "Role", "Jedi")));
+        navigateHome();
+    }
+
+    @When("the character has no attributes")
+    public void theCharacterHasNoAttributes() {
+        navigateHome();
+    }
+
     @When("I navigate to the home page")
     public void iNavigateToTheHomePage() {
+        navigateHome();
+    }
+
+    private void navigateHome() {
         new HomeController(new CharacterService(repository), view).navigateHome();
     }
 
     @Then("a list of character names should display")
     public void aListOfCharacterNamesShouldDisplay() {
-        assertEquals(List.of("Luke Skywalker", "Leia Organa"), view.names);
+        assertEquals(List.of("Luke Skywalker", "Leia Organa"), view.characters.stream()
+                .map(StarWarsCharacter::name).toList());
     }
 
     @Then("the list is empty")
     public void theListIsEmpty() {
-        assertTrue(view.names.isEmpty());
+        assertTrue(view.characters.isEmpty());
     }
 
     @Then("a notification {string} should be displayed")
@@ -56,13 +81,33 @@ public class HomeSteps {
         assertEquals(message, view.messages.get(0));
     }
 
+    @Then("each attribute should be displayed as text")
+    public void eachAttributeShouldBeDisplayedAsText() {
+        assertTrue(view.cardTexts.get(0).contains("Species: Human"));
+        assertTrue(view.cardTexts.get(0).contains("Role: Jedi"));
+    }
+
+    @Then("only the character's name should be displayed")
+    public void onlyTheCharactersNameShouldBeDisplayed() {
+        assertEquals(List.of(List.of("Luke Skywalker")), view.cardTexts);
+    }
+
     private static final class RecordingView implements HomeView {
-        private List<String> names = List.of();
+        private List<StarWarsCharacter> characters = List.of();
+        private List<List<String>> cardTexts = List.of();
         private List<String> messages = List.of();
 
         @Override
-        public void displayCharacterNames(List<String> names) {
-            this.names = List.copyOf(names);
+        public void displayCharacters(List<StarWarsCharacter> characters) {
+            this.characters = List.copyOf(characters);
+            cardTexts = characters.stream()
+                    .map(character -> {
+                        List<String> text = new java.util.ArrayList<>();
+                        text.add(character.name());
+                        character.attributes().forEach((name, value) -> text.add(name + ": " + value));
+                        return List.copyOf(text);
+                    })
+                    .toList();
         }
 
         @Override

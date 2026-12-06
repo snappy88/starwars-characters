@@ -1,18 +1,17 @@
 package com.liminalarc.starwars;
 
+import lombok.RequiredArgsConstructor;
+
 import java.util.List;
 
+@RequiredArgsConstructor
 public final class CharacterService {
     private final CharacterRepository repository;
 
-    public CharacterService(CharacterRepository repository) {
-        this.repository = repository;
-    }
-
-    public CharacterListResult loadCharacterNames() {
+    public CharacterListResult loadCharacters() {
         try {
-            List<String> names = repository.findCharacterNames();
-            return CharacterListResult.success(names);
+            List<StarWarsCharacter> characters = repository.findCharacters();
+            return CharacterListResult.success(characters);
         } catch (RuntimeException exception) {
             return CharacterListResult.failure();
         }

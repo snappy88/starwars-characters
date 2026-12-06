@@ -1,17 +1,15 @@
 package com.liminalarc.starwars;
 
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public final class HomeController {
     private final CharacterService characterService;
     private final HomeView view;
 
-    public HomeController(CharacterService characterService, HomeView view) {
-        this.characterService = characterService;
-        this.view = view;
-    }
-
     public void navigateHome() {
-        CharacterListResult result = characterService.loadCharacterNames();
-        view.displayCharacterNames(result.names());
+        CharacterListResult result = characterService.loadCharacters();
+        view.displayCharacters(result.characters());
         if (result.error()) {
             view.displayError("An error has occurred");
         }

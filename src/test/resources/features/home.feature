@@ -15,3 +15,13 @@ Feature: Display Star Wars characters
     When I navigate to the home page
     Then the list is empty
     And a notification "An error has occurred" should be displayed
+
+  Scenario: Display character attributes on cards
+    Given a character
+    When the character has attributes
+    Then each attribute should be displayed as text
+
+  Scenario: Display only a character name when no attributes exist
+    Given a character
+    When the character has no attributes
+    Then only the character's name should be displayed
