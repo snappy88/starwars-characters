@@ -15,7 +15,7 @@ class HomeControllerTest {
         StarWarsCharacter character = new StarWarsCharacter("Leia Organa", Map.of("Role", "General"));
         RecordingView view = new RecordingView();
 
-        new HomeController(new CharacterService(() -> List.of(character)), view).navigateHome();
+        new HomeController(new CharacterService(() -> List.of(character)), link -> "unused", view).navigateHome();
 
         assertEquals(List.of(character), view.characters);
         assertTrue(view.errors.isEmpty());
@@ -27,7 +27,7 @@ class HomeControllerTest {
 
         new HomeController(new CharacterService(() -> {
             throw new IllegalStateException("unavailable");
-        }), view).navigateHome();
+        }), link -> "unused", view).navigateHome();
 
         assertTrue(view.characters.isEmpty());
         assertEquals(List.of("An error has occurred"), view.errors);
@@ -39,7 +39,7 @@ class HomeControllerTest {
         StarWarsCharacter leia = new StarWarsCharacter("Leia Organa", Map.of());
         RecordingView view = new RecordingView();
         HomeController controller = new HomeController(
-                new CharacterService(() -> List.of(luke, leia)), view);
+                new CharacterService(() -> List.of(luke, leia)), link -> "unused", view);
 
         controller.navigateHome();
         view.searchAction.accept("leia");
@@ -47,10 +47,38 @@ class HomeControllerTest {
         assertEquals(List.of(leia), view.characters);
     }
 
+    @Test
+    void displaysInformationWhenACharacterAttributeIsSelected() {
+        RecordingView view = new RecordingView();
+        HomeController controller = new HomeController(
+                new CharacterService(List::of), link -> "Tatooine information", view);
+
+        controller.navigateHome();
+        view.attributeSelectionAction.accept(new CharacterAttribute("Homeworld", "https://example.test/tatooine"));
+
+        assertEquals("Homeworld", view.informationName);
+        assertEquals("Tatooine information", view.information);
+    }
+
+    @Test
+    void displaysAnErrorWhenAttributeInformationCannotBeLoaded() {
+        RecordingView view = new RecordingView();
+        HomeController controller = new HomeController(
+                new CharacterService(List::of), link -> { throw new IllegalStateException("unavailable"); }, view);
+
+        controller.navigateHome();
+        view.attributeSelectionAction.accept(new CharacterAttribute("Homeworld", "https://example.test/tatooine"));
+
+        assertEquals(List.of("An error has occurred"), view.errors);
+    }
+
     private static final class RecordingView implements HomeView {
         private List<StarWarsCharacter> characters = List.of();
         private List<String> errors = List.of();
         private Consumer<String> searchAction = ignored -> { };
+        private Consumer<CharacterAttribute> attributeSelectionAction = ignored -> { };
+        private String informationName;
+        private String information;
 
         @Override
         public void displayCharacters(List<StarWarsCharacter> characters) {
@@ -65,6 +93,17 @@ class HomeControllerTest {
         @Override
         public void setSearchAction(Consumer<String> searchAction) {
             this.searchAction = searchAction;
+        }
+
+        @Override
+        public void setAttributeSelectionAction(Consumer<CharacterAttribute> attributeSelectionAction) {
+            this.attributeSelectionAction = attributeSelectionAction;
+        }
+
+        @Override
+        public void displayAttributeInformation(String attributeName, String information) {
+            this.informationName = attributeName;
+            this.information = information;
         }
     }
 }

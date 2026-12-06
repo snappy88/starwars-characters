@@ -9,4 +9,8 @@ public interface HomeView {
     void displayError(String message);
 
     void setSearchAction(Consumer<String> searchAction);
+
+    void setAttributeSelectionAction(Consumer<CharacterAttribute> attributeSelectionAction);
+
+    void displayAttributeInformation(String attributeName, String information);
 }

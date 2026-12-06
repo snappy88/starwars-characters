@@ -45,6 +45,13 @@ public class HomeSteps {
         repository = () -> List.of(new StarWarsCharacter("Luke Skywalker", Map.of()));
     }
 
+    @Given("a character with link attributes")
+    public void aCharacterWithLinkAttributes() {
+        repository = () -> List.of(new StarWarsCharacter("Luke Skywalker", Map.of(
+                "Homeworld", "https://example.test/tatooine",
+                "Profile", "https://example.test/luke")));
+    }
+
     @When("the character has attributes")
     public void theCharacterHasAttributes() {
         repository = () -> List.of(new StarWarsCharacter(
@@ -55,6 +62,17 @@ public class HomeSteps {
     @When("the character has no attributes")
     public void theCharacterHasNoAttributes() {
         navigateHome();
+    }
+
+    @When("the character is viewed")
+    public void theCharacterIsViewed() {
+        navigateHome();
+    }
+
+    @When("the character attribute is viewed")
+    public void theCharacterAttributeIsViewed() {
+        view.attributeSelectionAction.accept(new CharacterAttribute(
+                "Homeworld", "https://example.test/tatooine"));
     }
 
     @When("I navigate to the home page")
@@ -78,7 +96,7 @@ public class HomeSteps {
     }
 
     private void navigateHome() {
-        new HomeController(new CharacterService(repository), view).navigateHome();
+        new HomeController(new CharacterService(repository), link -> "attribute information", view).navigateHome();
     }
 
     @Then("a list of character names should display")
@@ -109,11 +127,24 @@ public class HomeSteps {
         assertEquals(List.of(List.of("Luke Skywalker")), view.cardTexts);
     }
 
+    @Then("all attributes that are links should display as card")
+    public void allAttributesThatAreLinksShouldDisplayAsCard() {
+        assertEquals(List.of("Homeworld", "Profile"), view.linkCards);
+    }
+
+    @Then("the attribute information should be displayed")
+    public void theAttributeInformationShouldBeDisplayed() {
+        assertEquals("attribute information", view.information);
+    }
+
     private static final class RecordingView implements HomeView {
         private List<StarWarsCharacter> characters = List.of();
         private List<List<String>> cardTexts = List.of();
         private List<String> messages = List.of();
+        private List<String> linkCards = List.of();
         private Consumer<String> searchAction = ignored -> { };
+        private Consumer<CharacterAttribute> attributeSelectionAction = ignored -> { };
+        private String information;
 
         @Override
         public void displayCharacters(List<StarWarsCharacter> characters) {
@@ -126,6 +157,10 @@ public class HomeSteps {
                         return List.copyOf(text);
                     })
                     .toList();
+            linkCards = characters.stream()
+                    .flatMap(character -> character.linkAttributes().stream())
+                    .map(CharacterAttribute::name)
+                    .toList();
         }
 
         @Override
@@ -136,6 +171,16 @@ public class HomeSteps {
         @Override
         public void setSearchAction(Consumer<String> searchAction) {
             this.searchAction = searchAction;
+        }
+
+        @Override
+        public void setAttributeSelectionAction(Consumer<CharacterAttribute> attributeSelectionAction) {
+            this.attributeSelectionAction = attributeSelectionAction;
+        }
+
+        @Override
+        public void displayAttributeInformation(String attributeName, String information) {
+            this.information = information;
         }
     }
 }

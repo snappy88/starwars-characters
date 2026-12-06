@@ -19,10 +19,15 @@ public class CharacterConfiguration {
     }
 
     @Bean
-    CommandLineRunner desktopRunner(CharacterService service) {
+    AttributeInformationProvider attributeInformationProvider() {
+        return new HttpAttributeInformationProvider();
+    }
+
+    @Bean
+    CommandLineRunner desktopRunner(CharacterService service, AttributeInformationProvider informationProvider) {
         return args -> SwingUtilities.invokeLater(() -> {
             SwingHomeView view = new SwingHomeView();
-            new HomeController(service, view).navigateHome();
+            new HomeController(service, informationProvider, view).navigateHome();
             view.show();
         });
     }

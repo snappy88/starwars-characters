@@ -7,6 +7,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JButton;
 import javax.swing.JTextField;
+import javax.swing.JTextArea;
 import javax.swing.BorderFactory;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -16,9 +17,11 @@ import java.util.function.Consumer;
 
 public final class SwingHomeView implements HomeView {
     private final JPanel cardsPanel = new JPanel(new GridLayout(0, 1, 8, 8));
+    private final JPanel attributeInformationPanel = new JPanel(new BorderLayout());
     private final JTextField searchField = new JTextField();
     private final JButton searchButton = new JButton("Search");
     private Consumer<String> searchAction = ignored -> { };
+    private Consumer<CharacterAttribute> attributeSelectionAction = ignored -> { };
     private final JFrame frame;
 
     public SwingHomeView() {
@@ -32,6 +35,7 @@ public final class SwingHomeView implements HomeView {
         searchButton.addActionListener(event -> searchAction.accept(searchField.getText()));
         frame.add(searchPanel, BorderLayout.NORTH);
         frame.add(new JScrollPane(cardsPanel), BorderLayout.CENTER);
+        frame.add(attributeInformationPanel, BorderLayout.SOUTH);
         frame.setPreferredSize(new Dimension(360, 240));
         frame.pack();
         frame.setLocationByPlatform(true);
@@ -52,11 +56,23 @@ public final class SwingHomeView implements HomeView {
     private JPanel createCard(StarWarsCharacter character) {
         JPanel card = new JPanel(new GridLayout(0, 1));
         card.setBorder(BorderFactory.createTitledBorder(character.name()));
-        CharacterCardContent.textFor(character).stream()
-                .skip(1)
-                .map(JLabel::new)
-                .forEach(card::add);
+        character.attributes().forEach((name, value) -> {
+            if (value.startsWith("http://") || value.startsWith("https://")) {
+                card.add(createLinkCard(new CharacterAttribute(name, value)));
+            } else {
+                card.add(new JLabel(name + ": " + value));
+            }
+        });
         return card;
+    }
+
+    private JPanel createLinkCard(CharacterAttribute attribute) {
+        JPanel linkCard = new JPanel(new BorderLayout());
+        linkCard.setBorder(BorderFactory.createTitledBorder(attribute.name()));
+        JButton linkButton = new JButton(attribute.link());
+        linkButton.addActionListener(event -> attributeSelectionAction.accept(attribute));
+        linkCard.add(linkButton, BorderLayout.CENTER);
+        return linkCard;
     }
 
     @Override
@@ -67,5 +83,19 @@ public final class SwingHomeView implements HomeView {
     @Override
     public void setSearchAction(Consumer<String> searchAction) {
         this.searchAction = searchAction;
+    }
+
+    @Override
+    public void setAttributeSelectionAction(Consumer<CharacterAttribute> attributeSelectionAction) {
+        this.attributeSelectionAction = attributeSelectionAction;
+    }
+
+    @Override
+    public void displayAttributeInformation(String attributeName, String information) {
+        attributeInformationPanel.removeAll();
+        attributeInformationPanel.setBorder(BorderFactory.createTitledBorder(attributeName));
+        attributeInformationPanel.add(new JScrollPane(new JTextArea(information)), BorderLayout.CENTER);
+        attributeInformationPanel.revalidate();
+        attributeInformationPanel.repaint();
     }
 }

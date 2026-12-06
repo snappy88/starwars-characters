@@ -32,3 +32,14 @@ Feature: Display Star Wars characters
     And the user types "luke" into the search box
     And the user hits search or hits enter
     Then the character list should contain only "Luke Skywalker"
+
+  Scenario: Display linked character attributes as cards
+    Given a character with link attributes
+    When the character is viewed
+    Then all attributes that are links should display as card
+
+  Scenario: Display information for a linked character attribute
+    Given a character with link attributes
+    When the character is viewed
+    And the character attribute is viewed
+    Then the attribute information should be displayed
