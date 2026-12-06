@@ -8,7 +8,15 @@ public final class HomeController {
     private final HomeView view;
 
     public void navigateHome() {
-        CharacterListResult result = characterService.loadCharacters();
+        view.setSearchAction(this::searchCharacters);
+        display(characterService.loadCharacters());
+    }
+
+    public void searchCharacters(String searchText) {
+        display(characterService.searchCharacters(searchText));
+    }
+
+    private void display(CharacterListResult result) {
         view.displayCharacters(result.characters());
         if (result.error()) {
             view.displayError("An error has occurred");

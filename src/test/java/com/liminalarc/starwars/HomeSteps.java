@@ -7,6 +7,7 @@ import io.cucumber.java.en.When;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class HomeSteps {
     private CharacterRepository repository;
     private RecordingView view;
+    private String searchText;
 
     @Before
     public void setUp() {
@@ -60,6 +62,21 @@ public class HomeSteps {
         navigateHome();
     }
 
+    @When("the user types {string} into the search box")
+    public void theUserTypesIntoTheSearchBox(String text) {
+        searchText = text;
+    }
+
+    @When("the user hits search or hits enter")
+    public void theUserHitsSearchOrHitsEnter() {
+        view.searchAction.accept(searchText);
+    }
+
+    @Then("the character list should contain only {string}")
+    public void theCharacterListShouldContainOnly(String name) {
+        assertEquals(List.of(name), view.characters.stream().map(StarWarsCharacter::name).toList());
+    }
+
     private void navigateHome() {
         new HomeController(new CharacterService(repository), view).navigateHome();
     }
@@ -96,6 +113,7 @@ public class HomeSteps {
         private List<StarWarsCharacter> characters = List.of();
         private List<List<String>> cardTexts = List.of();
         private List<String> messages = List.of();
+        private Consumer<String> searchAction = ignored -> { };
 
         @Override
         public void displayCharacters(List<StarWarsCharacter> characters) {
@@ -113,6 +131,11 @@ public class HomeSteps {
         @Override
         public void displayError(String message) {
             messages = List.of(message);
+        }
+
+        @Override
+        public void setSearchAction(Consumer<String> searchAction) {
+            this.searchAction = searchAction;
         }
     }
 }

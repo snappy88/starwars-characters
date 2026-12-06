@@ -25,3 +25,10 @@ Feature: Display Star Wars characters
     Given a character
     When the character has no attributes
     Then only the character's name should be displayed
+
+  Scenario: Filter characters from the search box
+    Given a list of characters
+    When I navigate to the home page
+    And the user types "luke" into the search box
+    And the user hits search or hits enter
+    Then the character list should contain only "Luke Skywalker"

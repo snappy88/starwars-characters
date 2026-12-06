@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,9 +33,24 @@ class HomeControllerTest {
         assertEquals(List.of("An error has occurred"), view.errors);
     }
 
+    @Test
+    void filtersDisplayedCharactersWhenTheViewInvokesSearch() {
+        StarWarsCharacter luke = new StarWarsCharacter("Luke Skywalker", Map.of());
+        StarWarsCharacter leia = new StarWarsCharacter("Leia Organa", Map.of());
+        RecordingView view = new RecordingView();
+        HomeController controller = new HomeController(
+                new CharacterService(() -> List.of(luke, leia)), view);
+
+        controller.navigateHome();
+        view.searchAction.accept("leia");
+
+        assertEquals(List.of(leia), view.characters);
+    }
+
     private static final class RecordingView implements HomeView {
         private List<StarWarsCharacter> characters = List.of();
         private List<String> errors = List.of();
+        private Consumer<String> searchAction = ignored -> { };
 
         @Override
         public void displayCharacters(List<StarWarsCharacter> characters) {
@@ -44,6 +60,11 @@ class HomeControllerTest {
         @Override
         public void displayError(String message) {
             errors = List.of(message);
+        }
+
+        @Override
+        public void setSearchAction(Consumer<String> searchAction) {
+            this.searchAction = searchAction;
         }
     }
 }
