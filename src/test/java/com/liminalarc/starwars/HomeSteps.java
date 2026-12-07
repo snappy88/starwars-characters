@@ -7,6 +7,7 @@ import io.cucumber.java.en.When;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -129,7 +130,7 @@ public class HomeSteps {
 
     @Then("all attributes that are links should display as card")
     public void allAttributesThatAreLinksShouldDisplayAsCard() {
-        assertEquals(List.of("Homeworld", "Profile"), view.linkCards);
+        assertEquals(Set.of("Homeworld", "Profile"), Set.copyOf(view.linkCards));
     }
 
     @Then("the attribute information should be displayed")

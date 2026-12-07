@@ -54,15 +54,25 @@ public final class SwingHomeView implements HomeView {
     }
 
     private JPanel createCard(StarWarsCharacter character) {
-        JPanel card = new JPanel(new GridLayout(0, 1));
-        card.setBorder(BorderFactory.createTitledBorder(character.name()));
+        JPanel card = new JPanel(new BorderLayout());
+        card.setBorder(BorderFactory.createEtchedBorder());
+        JButton toggle = new JButton(character.name());
+        JPanel attributesPanel = new JPanel(new GridLayout(0, 1));
         character.attributes().forEach((name, value) -> {
             if (value.startsWith("http://") || value.startsWith("https://")) {
-                card.add(createLinkCard(new CharacterAttribute(name, value)));
+                attributesPanel.add(createLinkCard(new CharacterAttribute(name, value)));
             } else {
-                card.add(new JLabel(name + ": " + value));
+                attributesPanel.add(new JLabel(name + ": " + value));
             }
         });
+        attributesPanel.setVisible(false);
+        toggle.addActionListener(event -> {
+            attributesPanel.setVisible(!attributesPanel.isVisible());
+            card.revalidate();
+            card.repaint();
+        });
+        card.add(toggle, BorderLayout.NORTH);
+        card.add(attributesPanel, BorderLayout.CENTER);
         return card;
     }
 

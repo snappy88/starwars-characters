@@ -10,7 +10,7 @@ import javax.swing.SwingUtilities;
 public class CharacterConfiguration {
     @Bean
     CharacterRepository characterRepository() {
-        return new InMemoryCharacterRepository();
+        return new HttpCharacterRepository();
     }
 
     @Bean
