@@ -42,4 +42,4 @@ Feature: Display Star Wars characters
     Given a character with link attributes
     When the character is viewed
     And the character attribute is viewed
-    Then the attribute information should be displayed
+    Then the attribute card should display "Name" with the value "Tatooine"

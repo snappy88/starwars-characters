@@ -97,7 +97,8 @@ public class HomeSteps {
     }
 
     private void navigateHome() {
-        new HomeController(new CharacterService(repository), link -> "attribute information", view).navigateHome();
+        new HomeController(new CharacterService(repository),
+                link -> List.of(new AttributeField("Name", "Tatooine")), view).navigateHome();
     }
 
     @Then("a list of character names should display")
@@ -133,9 +134,9 @@ public class HomeSteps {
         assertEquals(Set.of("Homeworld", "Profile"), Set.copyOf(view.linkCards));
     }
 
-    @Then("the attribute information should be displayed")
-    public void theAttributeInformationShouldBeDisplayed() {
-        assertEquals("attribute information", view.information);
+    @Then("the attribute card should display {string} with the value {string}")
+    public void theAttributeInformationShouldBeDisplayed(String label, String value) {
+        assertEquals(List.of(new AttributeField(label, value)), view.information);
     }
 
     private static final class RecordingView implements HomeView {
@@ -145,7 +146,7 @@ public class HomeSteps {
         private List<String> linkCards = List.of();
         private Consumer<String> searchAction = ignored -> { };
         private Consumer<CharacterAttribute> attributeSelectionAction = ignored -> { };
-        private String information;
+        private List<AttributeField> information;
 
         @Override
         public void displayCharacters(List<StarWarsCharacter> characters) {
@@ -180,7 +181,7 @@ public class HomeSteps {
         }
 
         @Override
-        public void displayAttributeInformation(String attributeName, String information) {
+        public void displayAttributeInformation(String attributeName, List<AttributeField> information) {
             this.information = information;
         }
     }

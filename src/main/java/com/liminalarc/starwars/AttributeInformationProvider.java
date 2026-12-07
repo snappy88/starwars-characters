@@ -1,5 +1,7 @@
 package com.liminalarc.starwars;
 
+import java.util.List;
+
 public interface AttributeInformationProvider {
-    String getInformation(String link);
+    List<AttributeField> getInformation(String link);
 }

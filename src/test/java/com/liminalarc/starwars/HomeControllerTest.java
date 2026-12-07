@@ -15,7 +15,7 @@ class HomeControllerTest {
         StarWarsCharacter character = new StarWarsCharacter("Leia Organa", Map.of("Role", "General"));
         RecordingView view = new RecordingView();
 
-        new HomeController(new CharacterService(() -> List.of(character)), link -> "unused", view).navigateHome();
+        new HomeController(new CharacterService(() -> List.of(character)), link -> List.of(), view).navigateHome();
 
         assertEquals(List.of(character), view.characters);
         assertTrue(view.errors.isEmpty());
@@ -27,7 +27,7 @@ class HomeControllerTest {
 
         new HomeController(new CharacterService(() -> {
             throw new IllegalStateException("unavailable");
-        }), link -> "unused", view).navigateHome();
+        }), link -> List.of(), view).navigateHome();
 
         assertTrue(view.characters.isEmpty());
         assertEquals(List.of("An error has occurred"), view.errors);
@@ -39,7 +39,7 @@ class HomeControllerTest {
         StarWarsCharacter leia = new StarWarsCharacter("Leia Organa", Map.of());
         RecordingView view = new RecordingView();
         HomeController controller = new HomeController(
-                new CharacterService(() -> List.of(luke, leia)), link -> "unused", view);
+                new CharacterService(() -> List.of(luke, leia)), link -> List.of(), view);
 
         controller.navigateHome();
         view.searchAction.accept("leia");
@@ -50,14 +50,15 @@ class HomeControllerTest {
     @Test
     void displaysInformationWhenACharacterAttributeIsSelected() {
         RecordingView view = new RecordingView();
+        List<AttributeField> fields = List.of(new AttributeField("Name", "Tatooine"));
         HomeController controller = new HomeController(
-                new CharacterService(List::of), link -> "Tatooine information", view);
+                new CharacterService(List::of), link -> fields, view);
 
         controller.navigateHome();
         view.attributeSelectionAction.accept(new CharacterAttribute("Homeworld", "https://example.test/tatooine"));
 
         assertEquals("Homeworld", view.informationName);
-        assertEquals("Tatooine information", view.information);
+        assertEquals(fields, view.information);
     }
 
     @Test
@@ -78,7 +79,7 @@ class HomeControllerTest {
         private Consumer<String> searchAction = ignored -> { };
         private Consumer<CharacterAttribute> attributeSelectionAction = ignored -> { };
         private String informationName;
-        private String information;
+        private List<AttributeField> information;
 
         @Override
         public void displayCharacters(List<StarWarsCharacter> characters) {
@@ -101,7 +102,7 @@ class HomeControllerTest {
         }
 
         @Override
-        public void displayAttributeInformation(String attributeName, String information) {
+        public void displayAttributeInformation(String attributeName, List<AttributeField> information) {
             this.informationName = attributeName;
             this.information = information;
         }

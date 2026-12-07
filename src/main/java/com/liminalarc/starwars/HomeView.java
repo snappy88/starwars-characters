@@ -12,5 +12,5 @@ public interface HomeView {
 
     void setAttributeSelectionAction(Consumer<CharacterAttribute> attributeSelectionAction);
 
-    void displayAttributeInformation(String attributeName, String information);
+    void displayAttributeInformation(String attributeName, List<AttributeField> fields);
 }
